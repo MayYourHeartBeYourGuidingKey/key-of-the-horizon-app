@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Key of the Horizon: An Interactive Story</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Tropical Twilight -->
+    <!-- Application Structure Plan: A vertical "scrollytelling" SPA. This structure was chosen because the source material is a linear narrative. As the user scrolls, they journey through the story's key events chronologically. The design uses thematic sections for distinct parts of the narrative (introduction, character bios, climax, conclusion), making the story easy to follow. Interactivity is introduced through clickable elements to reveal deeper character insights and a final data visualization to compare the heroes' newfound abilities, transforming a passive reading experience into an active exploration. The color palette dynamically shifts with the story's tone, enhancing immersion. -->
+    <!-- Visualization & Content Choices: 
+        - Story Intro -> Goal: Inform -> Presentation: Hero section with title -> Interaction: Scroll-to-start button -> Justification: Engages user immediately.
+        - Characters -> Goal: Compare -> Presentation: Side-by-side bio cards with text -> Interaction: Click to reveal deeper character quotes/thoughts -> Justification: Allows users to explore character motivations at their own pace.
+        - Keyblades -> Goal: Compare/Engage -> Presentation: Stylized HTML/CSS representations of the Keyblades alongside a Radar Chart -> Interaction: Buttons to toggle character data on the chart -> Justification: The radar chart (Chart.js) provides a game-like, quantitative comparison of the heroes' new powers, fitting the story's genre and adding a "data" layer to the narrative.
+        - Plot Points -> Goal: Inform/Change -> Presentation: Thematic sections with descriptive text -> Interaction: The background color of the page darkens as the story's mood shifts from idyllic to chaotic -> Justification: Visually reinforces the narrative tone shift.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Merriweather', serif;
+            background-color: #FEF3C7;
+            transition: background-color 0.8s ease;
+        }
+        h1, h2, h3, .font-roboto {
+            font-family: 'Roboto', sans-serif;
+        }
+        .keyblade-card {
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .keyblade-card:hover {
+            border-color: #FBBF24;
+            transform: translateY(-5px);
+        }
+        .nav-link {
+            transition: color 0.3s, border-color 0.3s;
+        }
+        .nav-link.active {
+            color: #D97706;
+            border-bottom-color: #D97706;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <nav id="navbar" class="bg-white/80 backdrop-blur-md fixed top-0 left-0 right-0 z-50 shadow-md font-roboto">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <span class="text-xl font-bold text-amber-700">The Key of the Horizon</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#world" data-section="world" class="nav-link text-gray-600 hover:text-amber-700 px-3 py-2 text-sm font-medium border-b-2 border-transparent">The Island</a>
+                        <a href="#heroes" data-section="heroes" class="nav-link text-gray-600 hover:text-amber-700 px-3 py-2 text-sm font-medium border-b-2 border-transparent">The Heroes</a>
+                        <a href="#turning-point" data-section="turning-point" class="nav-link text-gray-600 hover:text-amber-700 px-3 py-2 text-sm font-medium border-b-2 border-transparent">The Fall</a>
+                        <a href="#arrival" data-section="arrival" class="nav-link text-gray-600 hover:text-amber-700 px-3 py-2 text-sm font-medium border-b-2 border-transparent">Arrival</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="mt-16">
+        <section id="hero" class="min-h-[calc(100vh-4rem)] flex items-center justify-center text-center bg-amber-100 p-4">
+            <div>
+                <h1 class="text-4xl md:text-6xl font-bold text-amber-800 tracking-tight">The Key of the Horizon</h1>
+                <p class="mt-4 text-lg md:text-xl text-amber-700 max-w-2xl mx-auto">An interactive telling of a world's last day, and the two heroes forged in its twilight.</p>
+                <a href="#world" class="mt-8 inline-block bg-amber-600 text-white font-bold py-3 px-8 rounded-full hover:bg-amber-700 transition-transform transform hover:scale-105 font-roboto">Begin the Journey</a>
+            </div>
+        </section>
+
+        <section id="world" class="py-20 px-4 sm:px-6 lg:px-8">
+            <div class="container mx-auto">
+                <h2 class="text-3xl font-bold text-center text-amber-800 mb-4">Cayo Ventana: The World That Was</h2>
+                <p class="max-w-3xl mx-auto text-center text-gray-600 mb-12">This journey begins on Cayo Ventana, a vibrant island world defined by salt air, the rhythm of the tide, and a boundless turquoise horizon. For its inhabitants, it was everything—a paradise of bright sun, sweet fruit, and simple joys. But for some, its beauty was a gilded cage, its horizon a wall to a wider universe. Here, we introduce the world our heroes knew, just before it was lost forever.</p>
+                <div class="text-center">
+                    <p class="text-lg italic text-gray-700 leading-relaxed max-w-4xl mx-auto">"The world was built on three things for Elena Reyes: salt air, the relentless rhythm of the tide, and Marcus Diaz... From her vantage point, the whole island was visible: the cluster of bright, peeling houses, the tiny market square, and the turquoise lagoon where the fishing boats bobbed like lazy toys."</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="heroes" class="py-20 px-4 sm:px-6 lg:px-8 bg-amber-100">
+            <div class="container mx-auto">
+                <h2 class="text-3xl font-bold text-center text-amber-800 mb-4">The Protagonists: The Ties That Bind</h2>
+                <p class="max-w-3xl mx-auto text-center text-gray-600 mb-12">At the heart of our story are two inseparable souls, whose strengths and dreams complement each other like the shore and the sea. One yearns for the unknown worlds beyond the horizon, while the other finds his world in protecting what he has. It is their bond, tested by darkness, that will ultimately unlock their shared destiny.</p>
+                <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                    <div class="bg-white p-8 rounded-lg shadow-lg text-center">
+                        <div class="text-6xl mb-4">🧭</div>
+                        <h3 class="text-2xl font-bold text-amber-700 mb-2 font-roboto">Elena "Ellie" Reyes</h3>
+                        <p class="text-gray-600 mb-4">At fifteen, Ellie is a blur of motion, all quick hands and even quicker thoughts. Small but impossibly kinetic, her heart aches with the need to see the worlds of magic and wonder she knows exist beyond the reef.</p>
+                        <p class="font-bold text-sm text-gray-500">Key Trait: Boundless Curiosity</p>
+                        <div class="mt-4 text-left italic text-gray-500 bg-gray-50 p-4 rounded-md">
+                            <p>"Don’t you ever feel it, Marc? That there’s a missing piece? Like our world is just a little slice of something huge, and the rest of the pie is waiting to be tasted?"</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-lg text-center">
+                        <div class="text-6xl mb-4">⚓</div>
+                        <h3 class="text-2xl font-bold text-amber-700 mb-2 font-roboto">Marcus "Marc" Diaz</h3>
+                        <p class="text-gray-600 mb-4">Sixteen and built with a solid, easy strength, Marc is the calm counterweight to Ellie’s energy. He finds his paradise on Cayo Ventana and seeks only to protect its peace—and, most importantly, Ellie's reckless light.</p>
+                        <p class="font-bold text-sm text-gray-500">Key Trait: Steadfast Protector</p>
+                        <div class="mt-4 text-left italic text-gray-500 bg-gray-50 p-4 rounded-md">
+                            <p>"You talk about the real blue like our blue isn’t enough. Look around, Elena. We have everything here. The best light, the best mangoes, the best fishing spots."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="turning-point" class="py-20 px-4 sm:px-6 lg:px-8">
+            <div class="container mx-auto">
+                <h2 class="text-3xl font-bold text-center text-gray-200 mb-4">The Turning Point: The Sky Changes</h2>
+                 <p class="max-w-3xl mx-auto text-center text-gray-300 mb-12">Perfection is fleeting. An unnatural twilight descends upon Cayo Ventana, stripping the world of its color and vibrant life. From the gloom emerge creatures of pure shadow, driven by a malevolent hunger to consume the island's light. This section marks the end of innocence and the violent beginning of a new reality for our heroes.</p>
+                <div class="max-w-3xl mx-auto bg-gray-900/50 p-8 rounded-lg shadow-2xl">
+                    <p class="text-center text-lg italic text-gray-200 leading-relaxed">"It wasn't the natural turning of the sun... It was an unnatural dimming, as if someone had placed a dark filter over the light. The usual vibrant, almost blinding turquoise of the cove water turned a sickly, opaque green... They were three-dimensional, dark masses that solidified out of the gloom. They had large, yellow eyes that burned with a cold, malevolent hunger."</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="keyblades" class="py-20 px-4 sm:px-6 lg:px-8">
+            <div class="container mx-auto">
+                 <h2 class="text-3xl font-bold text-center text-gray-200 mb-4">The Forging of Heroes: The Keys Emerge</h2>
+                 <p class="max-w-3xl mx-auto text-center text-gray-300 mb-12">In the face of absolute despair, when all light seems lost, a new power awakens. Born from the fiercest determination and the deepest bonds of loyalty, legendary weapons materialize in the hands of Ellie and Marc. These Keyblades are not just tools of battle; they are manifestations of their wielders' hearts, capable of repelling the darkness.</p>
+                <div class="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto mb-16">
+                    <div class="bg-gray-800 p-6 rounded-lg shadow-lg keyblade-card">
+                        <h3 class="text-2xl font-bold text-amber-400 mb-2 text-center font-roboto">Abre Caminos</h3>
+                        <p class="text-sm text-center text-amber-200 mb-4">(Path Opener)</p>
+                        <p class="text-gray-300 text-center">A majestic, stylized key of glowing, brass-colored metal. Its handle is wrapped in a vibrant, woven cord of emerald and azure. It feels heavy, yet as natural as breathing—a key born from a yearning heart.</p>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-lg shadow-lg keyblade-card">
+                        <h3 class="text-2xl font-bold text-amber-400 mb-2 text-center font-roboto">Alma Firme</h3>
+                        <p class="text-sm text-center text-amber-200 mb-4">(Steady Soul)</p>
+                        <p class="text-gray-300 text-center">A heavier Keyblade built like an anchor, made of dark, polished mahogany and silver. Its teeth are shaped like a mountain peak. It is a key born from a protective spirit, unyielding and strong.</p>
+                    </div>
+                </div>
+                
+                <h3 class="text-2xl font-bold text-center text-gray-200 mb-4">A New Power Unlocked</h3>
+                <p class="max-w-2xl mx-auto text-center text-gray-300 mb-8">The Keyblades grant their wielders abilities reflecting their inner nature. Explore their strengths with the chart below.</p>
+                <div class="chart-container bg-gray-800/50 p-4 rounded-lg shadow-inner">
+                    <canvas id="keybladeStatsChart"></canvas>
+                </div>
+                <div class="text-center mt-6">
+                    <button id="showEllieBtn" class="bg-amber-500 text-white font-bold py-2 px-6 rounded-full hover:bg-amber-600 transition font-roboto">Show Ellie's Stats</button>
+                    <button id="showMarcBtn" class="bg-sky-500 text-white font-bold py-2 px-6 rounded-full hover:bg-sky-600 transition font-roboto ml-4">Show Marc's Stats</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="arrival" class="py-20 px-4 sm:px-6 lg:px-8 text-center">
+            <div class="container mx-auto">
+                <h2 class="text-3xl font-bold text-center text-purple-800 mb-4">Arrival: A New Beginning</h2>
+                 <p class="max-w-3xl mx-auto text-center text-purple-700 mb-12">Though they pushed back the tide of shadows, they could not save their home. Pulled through a vortex of darkness, Ellie and Marc lose Cayo Ventana forever. They crash into a new, bewildering world, a place of strange scents and impossible sights. Their journey is far from over; it has only just begun.</p>
+                <div class="max-w-3xl mx-auto bg-purple-200/50 p-8 rounded-lg shadow-lg">
+                    <p class="text-lg italic text-purple-900 leading-relaxed">"Above her was not the night sky of Cayo Ventana, but a swirling, kaleidoscopic dome. The air smelled of sugar and peppermint. In the distance, a large, ornate clock tower chimed with a musical, slightly melancholic tone. They had saved themselves, but they had lost their world."</p>
+                    <p class="mt-6 text-2xl font-bold text-purple-800 font-roboto">To be continued...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const body = document.body;
+
+            const sectionColors = {
+                'hero': '#FEF3C7',
+                'world': '#FEF3C7',
+                'heroes': '#FFFBEB',
+                'turning-point': '#1F2937',
+                'keyblades': '#111827',
+                'arrival': '#E9D5FF'
+            };
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.5
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const sectionId = entry.target.id;
+                        
+                        body.style.backgroundColor = sectionColors[sectionId];
+
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.dataset.section === sectionId) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            const ellieData = {
+                label: "Ellie 'Abre Caminos'",
+                data: [8, 9, 6, 7, 5],
+                borderColor: 'rgba(251, 191, 38, 1)',
+                backgroundColor: 'rgba(251, 191, 38, 0.2)',
+                pointBackgroundColor: 'rgba(251, 191, 38, 1)',
+            };
+
+            const marcData = {
+                label: "Marc 'Alma Firme'",
+                data: [7, 5, 9, 6, 8],
+                borderColor: 'rgba(56, 189, 248, 1)',
+                backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                pointBackgroundColor: 'rgba(56, 189, 248, 1)',
+            };
+            
+            const chartLabels = ['Speed', 'Magic', 'Strength', 'Agility', 'Defense'];
+            
+            const chartConfig = {
+                type: 'radar',
+                data: {
+                    labels: chartLabels,
+                    datasets: [ellieData]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(255, 255, 255, 0.2)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.2)' },
+                            pointLabels: {
+                                color: 'rgba(255, 255, 255, 0.8)',
+                                font: {
+                                    family: "'Roboto', sans-serif",
+                                    size: 14
+                                }
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.8)',
+                                backdropColor: 'rgba(0, 0, 0, 0.5)',
+                                stepSize: 2
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 10
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white',
+                                font: {
+                                    family: "'Roboto', sans-serif",
+                                    size: 14
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            const ctx = document.getElementById('keybladeStatsChart').getContext('2d');
+            const keybladeChart = new Chart(ctx, chartConfig);
+            
+            document.getElementById('showEllieBtn').addEventListener('click', () => {
+                keybladeChart.data.datasets = [ellieData];
+                keybladeChart.update();
+            });
+
+            document.getElementById('showMarcBtn').addEventListener('click', () => {
+                keybladeChart.data.datasets = [marcData];
+                keybladeChart.update();
+            });
+        });
+    </script>
+
+</body>
+</html>
